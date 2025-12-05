@@ -1,4 +1,4 @@
-# -Shopping-CartApp
+# Shopping-CartApp
 🛒 Shopping Cart App  A simple, clean, beginner-friendly Shopping Cart application built with HTML, CSS, and JavaScript. This project focuses on learning core  concepts such as DOM manipulation, state management, localStorage, and UI rendering.
 
 The app allows users to:
@@ -8,8 +8,6 @@ The app allows users to:
 	•	Remove items from the cart
 	•	View the total price dynamically
 	•	Keep their cart saved even after refreshing the page (using localStorage)
-
-⸻
 
 🚀 Features
 	•	Product Listing
@@ -22,8 +20,6 @@ Automatically updates subtotal and grand total.
 The cart is saved locally so it survives page reloads.
 	•	Clean Project Architecture
 Separated into data layer, logic layer, and UI layer for easier learning and scalability.
-
-⸻
 
 What I Learned
 	•	How to structure a small frontend project
