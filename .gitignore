@@ -1,0 +1,13 @@
+# Exclude abyad files
+abyadplan.html
+abyadplan.js
+abyadplan.css
+abyad.js
+abyad.css
+
+# macOS
+.DS_Store
+
+# Editor
+.vscode/
+.idea/
