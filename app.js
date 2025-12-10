@@ -1,0 +1,158 @@
+/* app.js */
+'use strict'
+
+let cart = [];
+
+// elements 
+const elements = {
+    productList: document.querySelector('.products'),
+    cartContainer:document.querySelector('.cart-items'),
+    cartItems:document.querySelector('.cart-items'),
+    cartItemsEl:document.querySelector('.item-info')
+    
+}
+
+console.log(products)
+const renderProducts = function(){
+    products.forEach((el,index) => {
+        console.log(el)
+        elements.productList.innerHTML += 
+        `
+          <div class="item" data-product-id="${el.id || index}">
+                <div class="item-container">
+                    <div class="item-img">
+                        <img src="${el.imgSrc}" alt="${el.name}">
+                    </div>
+                    <div class="desc">
+                        <h2>${el.name}</h2>
+                        <h2><small>$</small>${el.price}</h2>
+                        <p>
+                            ${el.description}
+                        </p>
+                    </div>
+                    <div class="add-to-wishlist">
+                        <img src="./icons/heart.png" alt="add to wish list">
+                    </div>
+                    <div class="add-to-cart">
+                        <img src="./icons/bag-plus.png" alt="add to cart">
+                    </div>
+                </div>
+            </div>
+        `
+        
+    })
+
+}
+renderProducts()
+
+// EVENT DELEGATION 
+const initEventListeners = function(){
+    elements.productList.addEventListener('click',function (e) {
+
+        const target = e.target.closest('.add-to-cart');
+        console.log(target)
+        if(!target) return;
+
+        const itemContainer = target.closest('.item');
+        const productId = Number(itemContainer.dataset.productId);
+        console.log(productId)
+
+        addToCart(productId);
+        });
+
+        // cart actions increamn, decreament,remove
+        elements.cartContainer.addEventListener('click',function(e){
+            const target = e.target;
+
+            const minus = target.closest('.minus');
+            const plus = target.closest('.plus');
+            const remove = target.closest('.item-info');
+
+            if(!minus && !plus && !remove) return;
+
+            const cartItem = target.closest('.cart-item');
+            const id = Number(cartItem.dataset.cartId);
+
+            if(minus) decreaseQty(id);
+            if(plus) increaseQty(id)
+            if(remove) removeItem(id)
+        })
+
+}
+
+// add to cart
+const addToCart = function(productId){
+    // check if the passed in product exists in the database
+    const product = products.find(p => p.id === productId);
+    console.log(product)
+
+    // check if product already add to cart if not
+    // increas quantity
+    const existingItem = cart.find(item => item.id === productId);
+
+    if(existingItem) {
+        existingItem.quantity += 1;
+    }else{
+        cart.push({...product,quantity:1});
+    }
+
+    updateCartDisplay();
+    // saveToLocalStorage();
+    console.log('Added to cart',product.name)
+}
+
+// update cart display
+const updateCartDisplay = function(){
+    elements.cartItems.innerHTML = '';
+
+    cart.forEach(item => {
+        elements.cartItems.innerHTML += 
+        ` <div class="cart-item" data-cart-id="${item.id}">
+                    <div class="item-info">
+                        <img src="${item.imgSrc}" alt="t-shirt 1">
+                        <h4>${item.name}</h4>
+                    </div>
+                    <div class="unit-price">
+                        <small>$</small>${item.price}
+                    </div>
+                    <div class="units">
+                        <div class="btn minus">-</div>
+                        <div class="number">${item.quantity}</div>
+                        <div class="btn plus">+</div>           
+                    </div>
+                </div>`
+
+    })
+}
+
+// remove from cart
+const removeItem = function(productId){
+    console.log(productId)
+    cart = cart.filter(item => item.id !== productId)
+    updateCartDisplay();
+    // saveToLocalStorage();
+
+}
+
+// increasQty 
+const increaseQty = function(){}
+
+const decreaseQty = function(){}
+
+// calc total
+const calculateTotal = function(){}
+
+// save to local storage 
+const saveToLocalStorage = function(){}
+
+// load from local storage 
+
+const loadFromLocalStorage = function(){}
+
+// Initialize everything
+const init = function(){
+    initEventListeners()
+}
+
+// Start the app
+init()

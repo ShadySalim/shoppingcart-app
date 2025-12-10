@@ -1,0 +1,465 @@
+/* ===================================
+   نظام التعافي الأسبوعي - التصميم
+   =================================== */
+
+/* إعدادات الخط والاتجاه */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    direction: rtl;
+    font-size: 14pt;
+}
+
+body {
+    font-family: 'Cairo', Arial, sans-serif;
+    background-color: #f5f5f5;
+    color: #333;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    padding: 20px;
+}
+
+/* زر التحميل */
+#download-pdf {
+    position: fixed;
+    top: 20px;
+    left: 20px;
+    background-color: #333;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    font-family: 'Cairo', Arial, sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    border-radius: 6px;
+    cursor: pointer;
+    z-index: 1000;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    transition: all 0.3s ease;
+}
+
+#download-pdf:hover {
+    background-color: #555;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    transform: translateY(-2px);
+}
+
+#download-pdf:active {
+    transform: translateY(0);
+}
+
+#download-pdf:disabled {
+    background-color: #999;
+    cursor: not-allowed;
+}
+
+/* الحاوية الرئيسية */
+.container {
+    max-width: 210mm;
+    margin: 0 auto;
+    background-color: white;
+    padding: 20mm;
+    box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* العنوان الرئيسي */
+.main-header {
+    text-align: center;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #333;
+    padding-bottom: 15px;
+}
+
+.main-header h1 {
+    font-size: 24pt;
+    font-weight: 700;
+    color: #222;
+    margin-bottom: 8px;
+}
+
+.week-date {
+    font-size: 11pt;
+    color: #666;
+    margin-top: 8px;
+}
+
+/* تنسيق الأقسام */
+section {
+    margin-bottom: 25px;
+    page-break-inside: avoid;
+}
+
+section h2 {
+    font-size: 16pt;
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #ddd;
+}
+
+section h3 {
+    font-size: 13pt;
+    font-weight: 600;
+    color: #444;
+    margin-bottom: 10px;
+    margin-top: 15px;
+}
+
+/* قسم الأهداف */
+.goal-item {
+    margin-bottom: 12px;
+    display: flex;
+    align-items: center;
+}
+
+.goal-item label {
+    font-weight: 600;
+    color: #444;
+    margin-left: 10px;
+    white-space: nowrap;
+}
+
+.input-line {
+    flex: 1;
+    border-bottom: 1px solid #999;
+    height: 20px;
+}
+
+/* قسم المهام الكبرى */
+.task-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.task-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.task-item .checkbox {
+    font-size: 18pt;
+    color: #333;
+    font-weight: 400;
+}
+
+.task-number {
+    font-weight: 600;
+    color: #555;
+}
+
+.task-line {
+    flex: 1;
+    border-bottom: 1px solid #999;
+    height: 20px;
+}
+
+/* تنسيق الجداول */
+table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 10px;
+    direction: rtl;
+}
+
+table th,
+table td {
+    border: 1px solid #ccc;
+    padding: 8px;
+    text-align: center;
+}
+
+table th {
+    background-color: #f9f9f9;
+    font-weight: 600;
+    color: #333;
+    font-size: 12pt;
+}
+
+table td {
+    font-size: 11pt;
+    color: #444;
+}
+
+.day-cell {
+    font-weight: 600;
+    background-color: #fafafa;
+    text-align: right;
+    padding-right: 12px;
+}
+
+.checkbox-cell {
+    font-size: 16pt;
+    color: #333;
+}
+
+.input-cell {
+    background-color: #fefefe;
+    min-height: 25px;
+}
+
+/* جدول العادات */
+.habits-table {
+    font-size: 11pt;
+}
+
+.habits-table th:first-child,
+.habits-table td:first-child {
+    width: 20%;
+}
+
+.habits-table th:not(:first-child),
+.habits-table td:not(:first-child) {
+    width: 26.67%;
+}
+
+/* جدول المحفزات */
+.triggers-table th:nth-child(1),
+.triggers-table td:nth-child(1) {
+    width: 15%;
+}
+
+.triggers-table th:nth-child(2),
+.triggers-table th:nth-child(3),
+.triggers-table th:nth-child(4),
+.triggers-table td:nth-child(2),
+.triggers-table td:nth-child(3),
+.triggers-table td:nth-child(4) {
+    width: 21.25%;
+}
+
+.triggers-table th:nth-child(5),
+.triggers-table td:nth-child(5) {
+    width: 21.25%;
+}
+
+/* قسم المراجعة */
+.review-item {
+    margin-bottom: 15px;
+}
+
+.review-item label {
+    display: block;
+    font-weight: 600;
+    color: #444;
+    margin-bottom: 6px;
+}
+
+.review-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.review-line {
+    border-bottom: 1px solid #999;
+    height: 20px;
+}
+
+/* التقييمات */
+.ratings {
+    margin-top: 20px;
+    padding-top: 15px;
+    border-top: 1px solid #ddd;
+}
+
+.rating-row {
+    display: flex;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.rating-row label {
+    font-weight: 600;
+    color: #444;
+    width: 120px;
+    margin-left: 15px;
+}
+
+.rating-scale {
+    display: flex;
+    gap: 10px;
+}
+
+.rating-box {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 35px;
+    height: 35px;
+    border: 1.5px solid #666;
+    border-radius: 4px;
+    font-weight: 600;
+    color: #555;
+    background-color: white;
+}
+
+/* ===================================
+   إعدادات الطباعة والـ PDF
+   =================================== */
+
+@media print {
+    @page {
+        size: A4 portrait;
+        margin: 15mm;
+    }
+
+    html {
+        font-size: 12pt;
+    }
+
+    body {
+        background-color: white;
+        padding: 0;
+        margin: 0;
+    }
+
+    .container {
+        max-width: 100%;
+        width: 100%;
+        box-shadow: none;
+        padding: 0;
+        margin: 0;
+    }
+
+    /* إخفاء زر التحميل */
+    .no-print,
+    #download-pdf {
+        display: none !important;
+    }
+
+    /* ضمان طباعة الألوان */
+    * {
+        -webkit-print-color-adjust: exact !important;
+        print-color-adjust: exact !important;
+        color-adjust: exact !important;
+    }
+
+    /* منع قطع الصفحات داخل العناصر */
+    section,
+    .goal-item,
+    .task-item,
+    .review-item,
+    table {
+        page-break-inside: avoid;
+    }
+
+    h1, h2, h3 {
+        page-break-after: avoid;
+    }
+
+    table tr {
+        page-break-inside: avoid;
+    }
+
+    /* ضبط حجم الخطوط للطباعة */
+    .main-header h1 {
+        font-size: 20pt;
+    }
+
+    section h2 {
+        font-size: 14pt;
+    }
+
+    section h3 {
+        font-size: 12pt;
+    }
+
+    table th,
+    table td {
+        font-size: 10pt;
+        padding: 6px;
+    }
+
+    .checkbox-cell,
+    .task-item .checkbox {
+        font-size: 14pt;
+    }
+
+    /* تحسين الحدود للطباعة */
+    table th,
+    table td {
+        border: 1px solid #000;
+    }
+
+    .rating-box {
+        border: 1.5px solid #000;
+    }
+
+    /* ضبط المسافات */
+    section {
+        margin-bottom: 18px;
+    }
+
+    .main-header {
+        margin-bottom: 15px;
+    }
+
+    /* التأكد من عدم قطع الجداول */
+    .habits-table,
+    .triggers-table {
+        page-break-inside: auto;
+    }
+
+    .habits-table tr,
+    .triggers-table tr {
+        page-break-inside: avoid;
+        page-break-after: auto;
+    }
+
+    /* تحسين جودة الطباعة */
+    body {
+        text-rendering: optimizeLegibility;
+    }
+}
+
+/* ===================================
+   تحسينات إضافية للشاشة
+   =================================== */
+
+@media screen {
+    .container {
+        min-height: 297mm;
+    }
+}
+
+/* استجابة للشاشات الصغيرة */
+@media screen and (max-width: 768px) {
+    body {
+        padding: 10px;
+    }
+
+    .container {
+        padding: 15px;
+    }
+
+    #download-pdf {
+        position: static;
+        width: 100%;
+        margin-bottom: 20px;
+    }
+
+    .main-header h1 {
+        font-size: 18pt;
+    }
+
+    table {
+        font-size: 10pt;
+    }
+
+    .rating-scale {
+        gap: 6px;
+    }
+
+    .rating-box {
+        width: 30px;
+        height: 30px;
+    }
+}
