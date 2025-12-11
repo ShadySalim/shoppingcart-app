@@ -8,7 +8,8 @@ const elements = {
     productList: document.querySelector('.products'),
     cartContainer:document.querySelector('.cart-items'),
     cartItems:document.querySelector('.cart-items'),
-    cartItemsEl:document.querySelector('.item-info')
+    cartItemsEl:document.querySelector('.item-info'),
+    cartTotalBadget: document.querySelector('.total-items-in-cart')
     
 }
 
@@ -87,7 +88,6 @@ const addToCart = function(productId){
     console.log(product)
 
     // check if product already add to cart if not
-    // increas quantity
     const existingItem = cart.find(item => item.id === productId);
 
     if(existingItem) {
@@ -97,6 +97,8 @@ const addToCart = function(productId){
     }
 
     updateCartDisplay();
+    updateCartFooter()
+    
     // saveToLocalStorage();
     console.log('Added to cart',product.name)
 }
@@ -125,22 +127,99 @@ const updateCartDisplay = function(){
     })
 }
 
+// render total cart
+
+const updateCartFooter = function(){
+    const totals = calculateTotal();
+
+    const subtotalEl = document.querySelector('.cart-footer .subtotal');
+    console.log(subtotalEl)
+
+    if(subtotalEl) {
+        subtotalEl.textContent = `Subtotal (${totals.totalItems} items): ${totals.subtotal.toFixed(2)}`
+    }
+
+    // update header cart badge
+    updateCartBadge(totals.totalItems);
+
+
+
+}
+
+const updateCartBadge = function(totalItems){
+    const badge = elements.cartTotalBadget;
+    if(badge){
+        badge.textContent = totalItems
+        // badge.classList.toggle('has-items',totalItems > 0)
+    }
+}
+
 // remove from cart
 const removeItem = function(productId){
     console.log(productId)
     cart = cart.filter(item => item.id !== productId)
     updateCartDisplay();
     // saveToLocalStorage();
+    updateCartFooter()
+}
+
+
+// chekc for the instock item and then increase and dreac the qty stock.
+const increaseQty = function(productId){
+    // find item in cart
+    const item = cart.find(item => item.id === productId);
+    console.log(item.quantity)
+    if(!item) return;
+
+    // get orginal product data to chekc for instock
+    const product = products.find(item => item.id === productId);
+    if(!product) return;
+
+    // chekc stock availabitlity
+
+    if(product.instock && item.quantity < product.instock ){
+        item.quantity += 1
+        updateCartDisplay()
+        // saveToLocalStorage()
+        updateCartFooter()
+    }else{
+        console.log('Cannot increase: Sock limit reached')
+    }
+}
+
+const decreaseQty = function(productId){
+    const item = cart.find(item => item.id === productId);
+    console.log(item.quantity)
+    if(!item) return;
+
+    // get orginal product data to chekc for instock
+    const product = products.find(item => item.id === productId);
+    if(!product) return;
+
+    // chekc stock availabitlity
+
+    if(item.quantity === 1){
+        removeItem(productId);
+        return
+    }
+    
+    // otherwise, decrease quantity
+    item.quantity -= 1;
+    updateCartDisplay();
+    updateCartFooter();
 
 }
 
-// increasQty 
-const increaseQty = function(){}
-
-const decreaseQty = function(){}
-
 // calc total
-const calculateTotal = function(){}
+const calculateTotal = function(){
+    const totalItems = cart.reduce((sum,item) => sum + item.quantity,0);
+    const subtotal = cart.reduce((sum,item) => sum + (item.price * item.quantity),0)
+    
+    return {
+        totalItems,
+        subtotal
+    }
+}
 
 // save to local storage 
 const saveToLocalStorage = function(){}
