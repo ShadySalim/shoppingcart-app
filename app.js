@@ -13,10 +13,9 @@ const elements = {
     
 }
 
-console.log(products)
+// render Product to ui
 const renderProducts = function(){
     products.forEach((el,index) => {
-        console.log(el)
         elements.productList.innerHTML += 
         `
           <div class="item" data-product-id="${el.id || index}">
@@ -44,20 +43,19 @@ const renderProducts = function(){
     })
 
 }
-renderProducts()
+
 
 // EVENT DELEGATION 
 const initEventListeners = function(){
     elements.productList.addEventListener('click',function (e) {
 
         const target = e.target.closest('.add-to-cart');
-        console.log(target)
         if(!target) return;
 
         const itemContainer = target.closest('.item');
         const productId = Number(itemContainer.dataset.productId);
-        console.log(productId)
 
+        // render productid to addToCart
         addToCart(productId);
         });
 
@@ -75,8 +73,8 @@ const initEventListeners = function(){
             const id = Number(cartItem.dataset.cartId);
 
             if(minus) decreaseQty(id);
-            if(plus) increaseQty(id)
-            if(remove) removeItem(id)
+            if(plus) increaseQty(id);
+            if(remove) removeItem(id);
         })
 
 }
@@ -85,22 +83,29 @@ const initEventListeners = function(){
 const addToCart = function(productId){
     // check if the passed in product exists in the database
     const product = products.find(p => p.id === productId);
-    console.log(product)
+    if(!product) return;
 
     // check if product already add to cart if not
     const existingItem = cart.find(item => item.id === productId);
 
     if(existingItem) {
-        existingItem.quantity += 1;
+        //  CHECK STOCK BEFORE INCREASING
+        if(product.instock && existingItem.quantity < product.instock){
+            existingItem.quantity += 1;
+        }else{
+            alert(`Only ${product.instock} items available in stock!`);
+            console.log('Cannot add more: Stock limit reached');
+            return;
+        }
     }else{
+        // Adding new item - always allowed (quantity = 1)
         cart.push({...product,quantity:1});
     }
+    console.log(cart.length)
 
     updateCartDisplay();
-    updateCartFooter()
-    
+    updateCartFooter();
     // saveToLocalStorage();
-    console.log('Added to cart',product.name)
 }
 
 // update cart display
@@ -108,6 +113,7 @@ const updateCartDisplay = function(){
     elements.cartItems.innerHTML = '';
 
     cart.forEach(item => {
+        console.log('Product quantitu:',item.id)
         elements.cartItems.innerHTML += 
         ` <div class="cart-item" data-cart-id="${item.id}">
                     <div class="item-info">
@@ -133,17 +139,12 @@ const updateCartFooter = function(){
     const totals = calculateTotal();
 
     const subtotalEl = document.querySelector('.cart-footer .subtotal');
-    console.log(subtotalEl)
-
     if(subtotalEl) {
         subtotalEl.textContent = `Subtotal (${totals.totalItems} items): ${totals.subtotal.toFixed(2)}`
     }
 
     // update header cart badge
     updateCartBadge(totals.totalItems);
-
-
-
 }
 
 const updateCartBadge = function(totalItems){
@@ -156,7 +157,6 @@ const updateCartBadge = function(totalItems){
 
 // remove from cart
 const removeItem = function(productId){
-    console.log(productId)
     cart = cart.filter(item => item.id !== productId)
     updateCartDisplay();
     // saveToLocalStorage();
@@ -168,7 +168,6 @@ const removeItem = function(productId){
 const increaseQty = function(productId){
     // find item in cart
     const item = cart.find(item => item.id === productId);
-    console.log(item.quantity)
     if(!item) return;
 
     // get orginal product data to chekc for instock
@@ -189,7 +188,6 @@ const increaseQty = function(productId){
 
 const decreaseQty = function(productId){
     const item = cart.find(item => item.id === productId);
-    console.log(item.quantity)
     if(!item) return;
 
     // get orginal product data to chekc for instock
@@ -197,7 +195,6 @@ const decreaseQty = function(productId){
     if(!product) return;
 
     // chekc stock availabitlity
-
     if(item.quantity === 1){
         removeItem(productId);
         return
@@ -230,7 +227,8 @@ const loadFromLocalStorage = function(){}
 
 // Initialize everything
 const init = function(){
-    initEventListeners()
+    initEventListeners();
+    renderProducts();
 }
 
 // Start the app
