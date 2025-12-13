@@ -9,13 +9,14 @@ const elements = {
     cartContainer:document.querySelector('.cart-items'),
     cartItems:document.querySelector('.cart-items'),
     cartItemsEl:document.querySelector('.item-info'),
-    cartTotalBadget: document.querySelector('.total-items-in-cart')
-    
+    cartTotalBadget: document.querySelector('.total-items-in-cart'),
+    navbar:document.querySelector('nav ul')
 }
-
+console.log(elements.navbar)
 // render Product to ui
-const renderProducts = function(){
-    products.forEach((el,index) => {
+const renderProducts = function(productsArray){
+    elements.productList.innerHTML = '' // clear field
+    productsArray.forEach((el,index) => {
         elements.productList.innerHTML += 
         `
           <div class="item" data-product-id="${el.id || index}">
@@ -55,11 +56,11 @@ const initEventListeners = function(){
         const itemContainer = target.closest('.item');
         const productId = Number(itemContainer.dataset.productId);
 
-        // render productid to addToCart
+        // render product id to addToCart
         addToCart(productId);
         });
 
-        // cart actions increamn, decreament,remove
+        // cart actions increment, decrement, remove
         elements.cartContainer.addEventListener('click',function(e){
             const target = e.target;
 
@@ -77,6 +78,29 @@ const initEventListeners = function(){
             if(remove) removeItem(id);
         })
 
+        // navbar btns
+        elements.navbar.addEventListener('click',function(e){
+            const filterBtn = e.target.closest('.filter-btn');
+            if(!filterBtn) return;
+
+            e.preventDefault() // prevent link navigation
+            // get the category
+            const category =  filterBtn.dataset.category;
+
+            // update active state
+            document.querySelectorAll('.filter-btn').forEach(btn => {
+                btn.classList.remove('active')
+            })
+            filterBtn.classList.add('active');
+            // filter products
+            const filterProducts = filteredProducts(category);
+            renderProducts(filterProducts);
+
+
+
+
+        })
+
 }
 
 // add to cart
@@ -84,12 +108,13 @@ const addToCart = function(productId){
     // check if the passed in product exists in the database
     const product = products.find(p => p.id === productId);
     if(!product) return;
+    console.log(productId)
 
     // check if product already add to cart if not
     const existingItem = cart.find(item => item.id === productId);
 
     if(existingItem) {
-        //  CHECK STOCK BEFORE INCREASING
+        // check stock before increasing
         if(product.instock && existingItem.quantity < product.instock){
             existingItem.quantity += 1;
         }else{
@@ -105,7 +130,7 @@ const addToCart = function(productId){
 
     updateCartDisplay();
     updateCartFooter();
-    // saveToLocalStorage();
+    saveToLocalStorage();
 }
 
 // update cart display
@@ -113,7 +138,7 @@ const updateCartDisplay = function(){
     elements.cartItems.innerHTML = '';
 
     cart.forEach(item => {
-        console.log('Product quantitu:',item.id)
+        console.log('Product quantity:',item.id)
         elements.cartItems.innerHTML += 
         ` <div class="cart-item" data-cart-id="${item.id}">
                     <div class="item-info">
@@ -155,34 +180,47 @@ const updateCartBadge = function(totalItems){
     }
 }
 
+// filter category
+const filteredProducts= function(category){
+    
+    if(category === 'All'){
+        return products
+    } 
+     return products.filter(product =>
+         product.category.split(" ").includes(category))
+
+}
+   
+    
+
 // remove from cart
 const removeItem = function(productId){
     cart = cart.filter(item => item.id !== productId)
     updateCartDisplay();
-    // saveToLocalStorage();
+    saveToLocalStorage();
     updateCartFooter()
 }
 
 
-// chekc for the instock item and then increase and dreac the qty stock.
+// check for the instock item and then increase and decrease the qty stock
 const increaseQty = function(productId){
     // find item in cart
     const item = cart.find(item => item.id === productId);
     if(!item) return;
 
-    // get orginal product data to chekc for instock
+    // get original product data to check for instock
     const product = products.find(item => item.id === productId);
     if(!product) return;
 
-    // chekc stock availabitlity
+    // check stock availability
 
     if(product.instock && item.quantity < product.instock ){
         item.quantity += 1
         updateCartDisplay()
-        // saveToLocalStorage()
+        saveToLocalStorage()
         updateCartFooter()
     }else{
-        console.log('Cannot increase: Sock limit reached')
+        console.log('Cannot increase: Stock limit reached')
     }
 }
 
@@ -190,11 +228,11 @@ const decreaseQty = function(productId){
     const item = cart.find(item => item.id === productId);
     if(!item) return;
 
-    // get orginal product data to chekc for instock
+    // get original product data to check for instock
     const product = products.find(item => item.id === productId);
     if(!product) return;
 
-    // chekc stock availabitlity
+    // check stock availability
     if(item.quantity === 1){
         removeItem(productId);
         return
@@ -204,6 +242,7 @@ const decreaseQty = function(productId){
     item.quantity -= 1;
     updateCartDisplay();
     updateCartFooter();
+    saveToLocalStorage();
 
 }
 
@@ -219,16 +258,27 @@ const calculateTotal = function(){
 }
 
 // save to local storage 
-const saveToLocalStorage = function(){}
+const saveToLocalStorage = function(){
+    localStorage.setItem('cart',JSON.stringify(cart));
+}
 
 // load from local storage 
 
-const loadFromLocalStorage = function(){}
+const loadFromLocalStorage = function(){
+    const storedCart = localStorage.getItem('cart');
+
+    if(storedCart){
+        cart = JSON.parse(storedCart);
+    }
+}
 
 // Initialize everything
 const init = function(){
+    loadFromLocalStorage();
     initEventListeners();
-    renderProducts();
+    renderProducts(products);
+    updateCartDisplay();
+    updateCartFooter()
 }
 
 // Start the app
